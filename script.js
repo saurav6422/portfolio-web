@@ -1916,7 +1916,7 @@ function createMobileOS(mountEl, options = {}) {
           ${["whoami","exp","projects","skills","certs","contact","theme","clear"].map(c => `<button class="retro-btn" data-ac="${c}" type="button">${c}</button>`).join("")}
         </div>
         <div class="retro-term retro-inset"></div>
-        <form class="term-row retro-inset" autocomplete="off"><span>&gt;</span><input class="term-input" type="text" placeholder="Ask Saurav..." /><button class="retro-btn" type="submit">GO</button></form>`;
+        <form class="term-row retro-inset" autocomplete="off"><span>&gt;</span><input class="term-input" type="text" placeholder="Ask assistant..." /><button class="retro-btn" type="submit">GO</button></form>`;
       const log = body.querySelector(".retro-term");
       const inp = body.querySelector(".term-input");
       body.querySelectorAll("[data-ac]").forEach(b => b.addEventListener("click", () => streamAgentReply(log, b.dataset.ac, { toggleTheme })));

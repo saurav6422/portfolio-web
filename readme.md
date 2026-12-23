@@ -1,5 +1,7 @@
 # Saurav Kumar Bakuli — Portfolio
 
+**Live Portfolio:** [saurav6422.github.io/portfolio-web](https://saurav6422.github.io/portfolio-web/)
+
 Interactive personal portfolio for **Saurav Kumar Bakuli**, **AI Automation Engineer (TCS)** with a foundation in **Machine Learning** and **Data Science**, focused on autonomous AI agents, deep agents, ReAct agents, A2A orchestration, and MCP servers integrated with enterprise platforms like ServiceNow and Splunk.
 
 ---
