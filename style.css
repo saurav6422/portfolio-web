@@ -1486,3 +1486,27 @@ body::after {
   width: 100%;
   justify-content: space-between;
 }
+
+
+/* Reliable touch hit-testing inside rotated PC Mirror on phones */
+.mirror-rotate-stage {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mirror-rotated-host {
+  z-index: 2;
+  touch-action: none;
+}
+.dos-titlebar {
+  touch-action: none;
+}
+.dos-icon,
+.retro-btn,
+.mos-app-btn,
+.mos-nav-btn,
+.dos-start-btn,
+.dos-start-item {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}

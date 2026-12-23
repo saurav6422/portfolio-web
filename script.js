@@ -358,7 +358,12 @@ if (savedMode === "light" || savedMode === "dark") htmlEl.dataset.mode = savedMo
 renderPortfolioModeIcon();
 
 /* Dynamic Aspect-Ratio OS Launch Button */
-function isLandscape() { return window.innerWidth / Math.max(window.innerHeight, 1) >= 1; }
+function isDesktopSiteRequested() {
+  return window.innerWidth >= 820;
+}
+function isLandscape() {
+  return window.innerWidth / Math.max(window.innerHeight, 1) >= 1 || isDesktopSiteRequested();
+}
 function updateOsLaunchBtn() {
   const land = isLandscape();
   document.getElementById("osLaunchIcon").innerHTML = land
@@ -707,19 +712,28 @@ async function renderBrowserVisit(el) {
 function getAgentResponse(raw, ctx) {
   const q = raw.trim().toLowerCase();
   const files = getFlatFiles();
+  if (!q) return { trace: "EmptyInput", detail: "No command entered", text: "Please enter a command. Type 'help' to see available commands.", isError: true };
   if (q === "clear" || q === "clean") return { clear: true };
-  if (q === "help") return { trace: "Commands", detail: "help | whoami | exp | projects | skills | certs | contact | theme | ls | clear", text: "Try any command above or ask about a project." };
+  if (q === "help") return { trace: "Commands", detail: "help | whoami | about | exp | projects | skills | certs | contact | theme | ls | clear", text: "Try any command above or ask about a project." };
+  if (q === "whoami" || q === "about" || q === "bio") {
+    return { trace: "Read(about.txt)", detail: PROFILE.name, text: `${PROFILE.name} | ${PROFILE.role}\n\n${PROFILE.about}` };
+  }
   if (q === "theme") {
     const next = ctx.toggleTheme();
     return { trace: "Theme(isolated)", detail: `instance data-os-mode="${next}"`, text: `Switched this OS instance to ${next} mode (host & portfolio unchanged).` };
   }
   if (q === "ls") return { trace: "List(Files)", detail: files.map(f => f.name).join("  "), text: files.map(f => f.name).join("\n") };
-  if (q.includes("exp")) return { trace: "Read(experience.txt)", detail: getExperienceSummary(), text: `${PROFILE.role}\nDuration: ${getExperienceSummary()}\nFocus: Deep Agents, MCPs, A2A, LangChain, ServiceNow & Splunk` };
-  if (q.includes("proj")) return { trace: "Glob(projects/*)", detail: PROJECTS.map(p => p.title).join("\n"), text: PROJECTS.map(p => `• ${p.title}: ${p.desc}`).join("\n\n") };
-  if (q.includes("skill")) return { trace: "Read(skills.txt)", detail: "Capabilities matrix", text: SKILL_CATEGORIES.map(c => `${c.name}: ${c.items.map(i => i.name).join(", ")}`).join("\n") };
-  if (q.includes("cert")) return { trace: "Read(certificates.txt)", detail: `${CERTIFICATES.length} credentials`, text: CERTIFICATES.map(c => `• ${c.name} — ${c.issuer}`).join("\n") };
-  if (q.includes("contact") || q.includes("email")) return { trace: "Read(contact.txt)", detail: PROFILE.email, text: `Email: ${PROFILE.email}\nGitHub: ${PROFILE.github}\nLinkedIn: ${PROFILE.linkedin}` };
-  return { trace: "Read(about.txt)", detail: PROFILE.name, text: `${PROFILE.name} | ${PROFILE.role}\n\n${PROFILE.about}` };
+  if (q === "exp" || q === "experience" || q.includes("experience")) return { trace: "Read(experience.txt)", detail: getExperienceSummary(), text: `${PROFILE.role}\nDuration: ${getExperienceSummary()}\nFocus: Deep Agents, MCPs, A2A, LangChain, ServiceNow & Splunk` };
+  if (q === "projects" || q === "project" || q.includes("proj")) return { trace: "Glob(projects/*)", detail: PROJECTS.map(p => p.title).join("\n"), text: PROJECTS.map(p => `• ${p.title}: ${p.desc}`).join("\n\n") };
+  if (q === "skills" || q === "skill" || q.includes("skill")) return { trace: "Read(skills.txt)", detail: "Capabilities matrix", text: SKILL_CATEGORIES.map(c => `${c.name}: ${c.items.map(i => i.name).join(", ")}`).join("\n") };
+  if (q === "certs" || q === "cert" || q === "certificates" || q.includes("cert")) return { trace: "Read(certificates.txt)", detail: `${CERTIFICATES.length} credentials`, text: CERTIFICATES.map(c => `• ${c.name} — ${c.issuer}`).join("\n") };
+  if (q === "contact" || q === "email") return { trace: "Read(contact.txt)", detail: PROFILE.email, text: `Email: ${PROFILE.email}\nGitHub: ${PROFILE.github}\nLinkedIn: ${PROFILE.linkedin}` };
+  return {
+    trace: "Error(UnknownCommand)",
+    detail: raw.trim(),
+    text: `Command not recognized: "${raw.trim()}"\nType "help" to see valid commands (whoami, exp, projects, skills, certs, contact, theme, ls, clear).`,
+    isError: true
+  };
 }
 
 /* Smooth requestAnimationFrame typewriter streaming with blinking cursor */
@@ -739,7 +753,7 @@ async function streamAgentReply(logEl, raw, ctx) {
   th.remove();
   const det = document.createElement("details");
   det.className = "term-trace";
-  det.innerHTML = `<summary>✓ ${r.trace}</summary><pre>${r.detail}</pre>`;
+  det.innerHTML = `<summary style="${r.isError ? "color:var(--os-terra);" : ""}">${r.isError ? "✗" : "✓"} ${r.trace}</summary><pre>${r.detail}</pre>`;
   wrap.appendChild(det);
 
   const out = document.createElement("div");
@@ -1143,6 +1157,7 @@ function mountMobileExplorer(bodyEl, { onOpenFile, onOpenPdf, getSessionNotes })
    ========================================================================== */
 function createDesktopOS(mountEl, options = {}) {
   const depth = options.depth || 0;
+  const isRotated = Boolean(options.rotated);
   const onShutdown = typeof options.onShutdown === "function" ? options.onShutdown : closeRetroOS;
   let osMode = options.initialMode || "dark";
   const sessionId = `pc-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -1389,10 +1404,15 @@ function createDesktopOS(mountEl, options = {}) {
     });
     bar.addEventListener("pointermove", e => {
       if (!drag) return;
+      const rawDx = e.clientX - sx;
+      const rawDy = e.clientY - sy;
+      // Rotate delta back when hosted inside the 90deg clockwise mobile PC Mirror
+      const dx = isRotated ? rawDy : rawDx;
+      const dy = isRotated ? -rawDx : rawDy;
       const maxX = Math.max(0, root.clientWidth - win.offsetWidth);
       const maxY = Math.max(0, root.clientHeight - 40 - win.offsetHeight);
-      win.style.left = Math.min(maxX, Math.max(0, ox + (e.clientX - sx))) + "px";
-      win.style.top = Math.min(maxY, Math.max(0, oy + (e.clientY - sy))) + "px";
+      win.style.left = Math.min(maxX, Math.max(0, ox + dx)) + "px";
+      win.style.top = Math.min(maxY, Math.max(0, oy + dy)) + "px";
     });
     bar.addEventListener("pointerup", () => { drag = false; });
 
@@ -1994,6 +2014,7 @@ function createMobileOS(mountEl, options = {}) {
         }
         createDesktopOS(rotHost, {
           depth: depth + 1,
+          rotated: true,
           initialMode: osMode,
           onShutdown: () => {
             closeAppById("pcmirror");
