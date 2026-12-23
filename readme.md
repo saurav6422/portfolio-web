@@ -1,9 +1,5 @@
 # Saurav Kumar Bakuli — Portfolio
 
-[![Live Site](https://img.shields.io/badge/Live%20Site-GitHub%20Pages-1f7a53?style=for-the-badge&logo=githubpages&logoColor=white)](https://saurav6422.github.io/portfolio-web/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-sauravbakuli-6e8599?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/sauravbakuli/)
-[![GitHub](https://img.shields.io/badge/GitHub-saurav6422-1a1f1c?style=for-the-badge&logo=github&logoColor=white)](https://github.com/saurav6422)
-
 Interactive personal portfolio for **Saurav Kumar Bakuli**, **AI Automation Engineer (TCS)** with a foundation in **Machine Learning** and **Data Science**, focused on autonomous AI agents, deep agents, ReAct agents, A2A orchestration, and MCP servers integrated with enterprise platforms like ServiceNow and Splunk.
 
 ---
@@ -71,4 +67,3 @@ portfolio-web/
 ---
 
 Copyright © 2027 Saurav Kumar Bakuli. All Rights Reserved.
-````[cite: 76, 77]
