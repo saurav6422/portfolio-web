@@ -1,74 +1,189 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mode="dark">
 <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Saurav's Portfolio | Home</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="mediaqueries.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saurav Kumar Bakuli - AI Automation Engineer &amp; Retro OS Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=Space+Grotesk:wght@500;600;700&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-    <div class="top-nav-container">
-        <nav id="always-nav">
-            <div class="logo-container">
-            <!-- You can add your logo here if you have one -->
-            <!-- <div class="logo">John Doe</div> -->
-            <img
-                id="modeToggle"
-                class="icon"
-                src="./assets/theme_light.png"
-                src-light="./assets/theme_light.png"
-                src-dark="./assets/theme_dark.png"
-                alt="Dark/Light mode icon"
-            />
-            </div>
-        </nav>
-        <nav id="desktop-nav">
-            <div>
-            <ul class="nav-links">
-                <li><a href="about.html">About</a></li>
-                <li><a href="experience.html">Experience</a></li>
-                <li><a href="projects.html">Projects</a></li>
-            </ul>
-            </div>
-        </nav>
+  <!-- Agentic Boot Loading Overlay -->
+  <div class="boot-overlay" id="bootOverlay" role="status" aria-live="polite">
+    <div class="boot-card">
+      <div class="boot-title"><span id="bootSpinner">⠋</span><span>Saurav Portfolio Agent</span></div>
+      <div class="boot-step" id="bstep-0"><span>○</span><span>Resolving profile context...</span></div>
+      <div class="boot-step" id="bstep-1"><span>○</span><span>Loaded agents, skills &amp; repositories</span></div>
+      <div class="boot-step" id="bstep-2"><span>○</span><span>Mounted interactive canvas</span></div>
+      <div class="boot-step" id="bstep-3"><span>○</span><span>Ready.</span></div>
     </div>
+  </div>
 
-    <section id="profile">
-        <div class="section__pic-container">
-            <img src="./assets/profile-pic.png" alt="Your Name profile picture" />
+  <!-- Full-Viewport Interactive Neural/Token Canvas -->
+  <canvas id="aiAmbientCanvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Fixed Top Dock -->
+  <header class="top-dock-wrap" role="banner">
+    <nav class="top-dock" aria-label="Portfolio controls">
+      <button class="pill-btn os-launch" id="osLaunchBtn" type="button">
+        <svg id="osLaunchIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span id="osLaunchLabel">Use my PC</span>
+      </button>
+      <button class="pill-btn" id="modeToggleBtn" type="button" aria-label="Toggle portfolio light and dark mode">
+        <svg id="modeIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        <span id="modeText" class="hide-xs">Dark</span>
+      </button>
+      <button class="pill-btn" id="cmdBtn" type="button" aria-label="Open Command Palette">
+        <span class="kbd">⌘K</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Sage Flow Portfolio -->
+  <main class="portfolio-main" id="top">
+    <!-- 1. Hero Card -->
+    <section class="glass spotlight reveal in" aria-label="Hero">
+      <div class="hero-grid">
+        <div>
+          <span class="role-pill"><span class="live-dot"></span>AI Automation Engineer</span>
+          <h1 class="hero-name">Saurav Kumar Bakuli</h1>
+          <p class="hero-tagline">
+            AI Automation Engineer at TCS with a B.Tech in Computer Science and Engineering, building on a strong foundation in Machine Learning and Data Science. Focused on designing and shipping autonomous AI agents, multi-step deep agents, ReAct agents, A2A orchestration, and custom MCPs integrated with ServiceNow and Splunk. Experienced in building observable LLM workflows with LangChain, LiteLLM, and Langfuse, alongside end-to-end applications and APIs using React and FastAPI. Quick learner, adaptable, and detail-oriented.
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" type="button" onclick="openCVModal()">Download CV</button>
+            <a class="btn-secondary" href="#experience">Journey</a>
+            <button class="btn-secondary" type="button" onclick="copyEmail()">Copy Email</button>
+            <a class="btn-secondary" href="https://github.com/saurav6422" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a class="btn-secondary" href="https://www.linkedin.com/in/sauravbakuli/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          </div>
         </div>
-        <div class="section__text">
-            <p class="section__text__p1">Hello, I'm</p>
-            <h1 class="title">Saurav Kumar Bakuli</h1>
-            <p class="section__text__p2">ML Developer(TCS)</p>
-            <div class="btn-container">
-                <button class="btn btn-color-2" onclick="window.open('./assets/cv.pdf')">
-                    Download CV
-                </button>
-                <button class="btn btn-color-1" onclick="location.href='./contact.html'">
-                    Contact Info
-                </button>
-            </div>
-            <div id="socials-container">
-                <img src="./assets/linkedin_light.png" src-light="./assets/linkedin_light.png" src-dark="./assets/linkedin_dark.png" alt="My LinkedIn profile" class="icon" onclick="window.open('https://www.linkedin.com/in/sauravbakuli/')" />
-                <img src="./assets/github_light.png" src-light="./assets/github_light.png" src-dark="./assets/github_dark.png" alt="My Github profile" class="icon" onclick="window.open('https://github.com/saurav6422')" />
-            </div>
+        <div class="media-frame hero-media">
+          <img src="./assets/profile-pic.png" alt="Saurav Kumar Bakuli" onerror="this.remove()" />
+          <div class="media-fallback">
+            <svg width="78" height="78" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <circle cx="50" cy="36" r="18" stroke="var(--sage)" stroke-width="2" stroke-dasharray="4 3" />
+              <path d="M20 84c4-18 16-28 30-28s26 10 30 28" stroke="var(--slate)" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span style="font-family:var(--font-display);font-weight:700;font-size:1.35rem;color:var(--sage);">SKB</span>
+          </div>
         </div>
+      </div>
     </section>
-    <footer>
-      <nav>
-        <div class="nav-links-container">
-          <ul class="nav-links">
-            <li><a href="about.html">About</a></li>
-            <li><a href="experience.html">Experience</a></li>
-            <li><a href="projects.html">Projects</a></li>
-          </ul>
+
+    <!-- 2. Vertical LinkedIn-Style Journey Timeline -->
+    <section class="glass spotlight reveal" id="experience">
+      <div class="section-head-row">
+        <div>
+          <div class="section-eyebrow" style="color:var(--ochre);">✦ Journey</div>
+          <h2 class="section-heading">Experience &amp; Education</h2>
         </div>
-      </nav>
-      <p>Copyright &#169; 2026 Saurav Kumar Bakuli. All Rights Reserved.</p>
-    </footer>
-    <script src="script.js"></script>
+      </div>
+      <div class="v-timeline" id="experienceTimeline"></div>
+    </section>
+
+    <!-- 3. Skills Section (Default: Agentic AI & LLMs) -->
+    <section class="glass spotlight reveal" id="skills">
+      <div class="section-head-row">
+        <div>
+          <div class="section-eyebrow" style="color:var(--slate);">✦ Capabilities</div>
+          <h2 class="section-heading">Skills &amp; Technologies</h2>
+        </div>
+        <span id="skillMatchNote" style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-soft);">Click a skill to highlight matching projects</span>
+      </div>
+      <div class="filter-row" id="skillTabs"></div>
+      <div class="skills-grid" id="skillsGrid"></div>
+    </section>
+
+    <!-- 4. Projects Accordion Deck -->
+    <section class="glass spotlight reveal" id="projects">
+      <div class="section-head-row">
+        <div>
+          <div class="section-eyebrow" style="color:var(--terra);">✦ Deployed Work</div>
+          <h2 class="section-heading">Projects Accordion Deck</h2>
+        </div>
+        <span style="font-size:0.8rem;color:var(--ink-soft);">Hover or click any panel to expand</span>
+      </div>
+      <div class="accordion-deck" id="projectsDeck"></div>
+    </section>
+
+    <!-- 5. Certificates & Programmes -->
+    <section class="glass spotlight reveal" id="certificates">
+      <div class="section-head-row">
+        <div>
+          <div class="section-eyebrow" style="color:var(--sage);">✦ Credentials</div>
+          <h2 class="section-heading">Certificates &amp; Programmes</h2>
+        </div>
+        <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--ink-soft);">Continuous Learning</span>
+      </div>
+      <div class="certs-row" id="certsGrid"></div>
+    </section>
+
+    <!-- 6. Contact Card -->
+    <section class="glass spotlight reveal" id="contact" style="text-align:center;">
+      <div class="section-eyebrow" style="color:var(--plum);">Get in Touch</div>
+      <h2 class="section-heading" style="font-size:1.95rem;margin-bottom:0.45rem;">Let's build something meaningful.</h2>
+      <p style="font-size:0.92rem;color:var(--ink-muted);max-width:48ch;margin:0 auto 1.25rem;">
+        Reach out to collaborate on AI automation, deep agents, MCP integrations, Machine Learning, Data Science, or intelligent web applications.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.65rem;">
+        <button class="btn-primary" type="button" onclick="copyEmail()">saurav.bakuli777@gmail.com</button>
+        <a class="btn-secondary" href="mailto:saurav.bakuli777@gmail.com">Send Email</a>
+        <a class="btn-secondary" href="https://www.linkedin.com/in/sauravbakuli/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a class="btn-secondary" href="https://github.com/saurav6422" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button class="btn-secondary" type="button" onclick="openCVModal()">Download CV</button>
+      </div>
+    </section>
+
+    <footer class="site-footer">Copyright © 2027 Saurav Kumar Bakuli. All Rights Reserved.</footer>
+  </main>
+
+  <!-- Retro 8-Bit OS Fullscreen Overlay -->
+  <div class="retro-overlay" id="retroOverlay" role="dialog" aria-modal="true" aria-label="Retro 8-Bit OS"></div>
+
+  <!-- ⌘K Command Palette -->
+  <div class="backdrop" id="cmdBackdrop" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="modal-box">
+      <input class="cmd-input" id="cmdInput" type="text" placeholder="Search sections, OS, actions..." autocomplete="off" />
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <!-- CV Preview Modal -->
+  <div class="backdrop" id="cvBackdrop" role="dialog" aria-modal="true" aria-label="CV Preview Modal">
+    <div class="modal-box" style="width:min(95vw, 820px);padding:1.25rem;display:flex;flex-direction:column;gap:0.85rem;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--sage);text-transform:uppercase;">Curriculum Vitae • ./assets/cv.pdf</div>
+          <h2 style="font-family:var(--font-display);font-size:1.35rem;">Saurav Kumar Bakuli</h2>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a class="pill-btn" href="./assets/cv.pdf" target="_blank" rel="noopener noreferrer">Open ↗</a>
+          <a class="pill-btn os-launch" href="./assets/cv.pdf" download>Download</a>
+          <button class="pill-btn" type="button" onclick="closeCVModal()">Close</button>
+        </div>
+      </div>
+      <div style="width:100%;height:min(72vh, 640px);border-radius:14px;overflow:hidden;border:1px solid var(--glass-border);background:var(--bg-subtle);">
+        <object data="./assets/cv.pdf#toolbar=1&navpanes=0&view=FitH" type="application/pdf" width="100%" height="100%" style="display:block;border:none;">
+          <iframe src="./assets/cv.pdf#toolbar=1&navpanes=0&view=FitH" width="100%" height="100%" style="border:none;" title="Saurav Kumar Bakuli CV">
+            <div style="padding:1.5rem;text-align:center;color:var(--ink-muted);font-size:0.9rem;">
+              <p style="margin-bottom:0.8rem;">Could not preview <code>./assets/cv.pdf</code> in this browser or sandbox.</p>
+              <a class="btn-primary" href="./assets/cv.pdf" target="_blank" rel="noopener noreferrer">Open ./assets/cv.pdf ↗</a>
+            </div>
+          </iframe>
+        </object>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span style="color:var(--sage);">✦</span>
+    <span id="toastText"></span>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
