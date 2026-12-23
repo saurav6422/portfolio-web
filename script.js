@@ -143,7 +143,8 @@ const PROJECTS = [
     accent: "slate",
     icon: "💬",
     tags: ["Streamlit", "Pandas", "Chatbot", "CSV/Excel/JSON/Parquet"],
-    cats: ["Agentic AI & LLMs", "Programming & Frameworks", "Data Science & Analytics"],
+    skills: ["Python", "Streamlit", "Pandas", "Chatbot"],
+    cats: ["Programming & Frameworks", "Data Science & Analytics"],
     desc: "A web application that performs various data operations using Streamlit and Pandas. The application provides a chatbot interface for interacting with datasets. Users can upload their data files (CSV, Excel, JSON, Parquet) and interact with the data using natural language queries."
   },
   {
@@ -154,7 +155,8 @@ const PROJECTS = [
     accent: "terra",
     icon: "🔬",
     tags: ["CNN", "LLM", "Retinal Scans", "Clinical Metrics"],
-    cats: ["Agentic AI & LLMs", "Programming & Frameworks", "Data Science & Analytics"],
+    skills: ["Python", "Flask", "Machine Learning", "CNN", "LLM"],
+    cats: ["Programming & Frameworks", "Data Science & Analytics"],
     desc: "A web application for detecting diabetic retinopathy stages from retinal images. Users can upload scans, and combining our CNN model with LLM assesses severity and gives a final diagnosis, factoring in HbA1c, blood pressure, duration, serum creatinine, and lipid profile."
   },
   {
@@ -165,20 +167,38 @@ const PROJECTS = [
     accent: "ochre",
     icon: "🎯",
     tags: ["YOLOv8", "Target Lock", "Action Recognition", "Anomaly Alarm"],
-    cats: ["Programming & Frameworks", "Data Science & Analytics", "Platforms & Tools"],
+    skills: ["Python", "Flask", "Machine Learning", "YOLOv8", "OpenCV"],
+    cats: ["Programming & Frameworks", "Data Science & Analytics"],
     desc: "This project detects human and locks it as a target. Also a visual alarm is generated upon anomaly detection. The YOLOv8 model is trained on a custom dataset for multi class prediction of different human actions such as: Walking, Running, Standing, Sitting, Crawling."
   }
 ];
 
 /* Hierarchical Virtual File System for Upgraded PC & Mobile File Explorers */
-function getVirtualFS() {
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+function downloadNoteWithMeta(note) {
+  const payload = {
+    filename: note.name,
+    content: note.content,
+    metadata: note.metadata
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = note.name.replace(/\.txt$/i, "") + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function getVirtualFS(sessionNotes = []) {
   const expText = getExperienceSummary();
-  return {
-    name: "Portfolio",
-    path: "C:\\Saurav\\Portfolio",
-    type: "folder",
-    icon: "📁",
-    children: [
+  const baseChildren = [
       {
         name: "about.txt",
         type: "file",
@@ -251,7 +271,17 @@ function getVirtualFS() {
           }
         ]
       }
-    ]
+    ];
+  baseChildren.forEach(item => {
+    if (item.type !== "folder") item.readOnly = true;
+    else if (item.children) item.children.forEach(ch => { ch.readOnly = true; });
+  });
+  return {
+    name: "Portfolio",
+    path: "C:\\Saurav\\Portfolio",
+    type: "folder",
+    icon: "📁",
+    children: [...baseChildren, ...sessionNotes]
   };
 }
 
@@ -293,6 +323,19 @@ function copyEmail() {
 function openCVModal() { document.getElementById("cvBackdrop").classList.add("open"); }
 function closeCVModal() { document.getElementById("cvBackdrop").classList.remove("open"); }
 document.getElementById("cvBackdrop").addEventListener("click", e => { if (e.target.id === "cvBackdrop") closeCVModal(); });
+
+function openMailModal() {
+  const el = document.getElementById("mailBackdrop");
+  if (el) el.classList.add("open");
+}
+function closeMailModal() {
+  const el = document.getElementById("mailBackdrop");
+  if (el) el.classList.remove("open");
+}
+const mailBackdropEl = document.getElementById("mailBackdrop");
+if (mailBackdropEl) {
+  mailBackdropEl.addEventListener("click", e => { if (e.target.id === "mailBackdrop") closeMailModal(); });
+}
 
 /* Main Portfolio Light/Dark Mode */
 function renderPortfolioModeIcon() {
@@ -508,10 +551,9 @@ function renderSkills(animateTiles = false) {
       return;
     }
     tile.classList.add("active-skill");
+    const targetSkill = tile.dataset.skill.toLowerCase();
     const matched = PROJECTS.filter(p =>
-      p.cats.includes(tile.dataset.cat) ||
-      p.desc.toLowerCase().includes(tile.dataset.skill.toLowerCase()) ||
-      p.tags.some(t => t.toLowerCase().includes(tile.dataset.skill.toLowerCase()))
+      (p.skills || []).some(sk => sk.toLowerCase() === targetSkill)
     );
     const matchSlugs = new Set(matched.map(m => m.slug));
     document.querySelectorAll(".acc-panel").forEach(panel => {
@@ -519,7 +561,7 @@ function renderSkills(animateTiles = false) {
     });
     document.getElementById("skillMatchNote").textContent = matched.length
       ? `${tile.dataset.skill} → ${matched.map(m => m.title).join(", ")}`
-      : `${tile.dataset.skill} selected`;
+      : `No deployed projects use ${tile.dataset.skill} yet`;
   });
 }
 renderSkills(false);
@@ -665,7 +707,7 @@ async function renderBrowserVisit(el) {
 function getAgentResponse(raw, ctx) {
   const q = raw.trim().toLowerCase();
   const files = getFlatFiles();
-  if (q === "clear") return { clear: true };
+  if (q === "clear" || q === "clean") return { clear: true };
   if (q === "help") return { trace: "Commands", detail: "help | whoami | exp | projects | skills | certs | contact | theme | ls | clear", text: "Try any command above or ask about a project." };
   if (q === "theme") {
     const next = ctx.toggleTheme();
@@ -914,8 +956,8 @@ function drawSynthwaveBG(cCtx, w, h, tick, osMode, stars) {
 /* ==========================================================================
    E. UPGRADED NATIVE FILE EXPLORER RENDERERS (PC & MOBILE)
    ========================================================================== */
-function mountPCExplorer(bodyEl, { onOpenFile, onOpenPdf }) {
-  const rootFS = getVirtualFS();
+function mountPCExplorer(bodyEl, { onOpenFile, onOpenPdf, getSessionNotes }) {
+  let rootFS = getVirtualFS(getSessionNotes ? getSessionNotes() : []);
   let currentNode = rootFS;
   let history = [rootFS];
   let histIdx = 0;
@@ -1007,11 +1049,26 @@ function mountPCExplorer(bodyEl, { onOpenFile, onOpenPdf }) {
   viewBtn.addEventListener("click", () => { viewMode = viewMode === "grid" ? "list" : "grid"; render(); });
   sideBtns.forEach((b, i) => b.addEventListener("click", () => navigate(quickAccess[i].node)));
 
+  function refresh() {
+    const prevName = currentNode === rootFS ? null : currentNode.name;
+    rootFS = getVirtualFS(getSessionNotes ? getSessionNotes() : []);
+    quickAccess[0].node = rootFS;
+    const proj = rootFS.children.find(c => c.name === "projects");
+    const cert = rootFS.children.find(c => c.name === "certificates");
+    if (quickAccess[1]) quickAccess[1].node = proj;
+    if (quickAccess[2]) quickAccess[2].node = cert;
+    if (prevName === "projects" && proj) currentNode = proj;
+    else if (prevName === "certificates" && cert) currentNode = cert;
+    else currentNode = rootFS;
+    render();
+  }
+
   render();
+  return { refresh };
 }
 
-function mountMobileExplorer(bodyEl, { onOpenFile, onOpenPdf }) {
-  const rootFS = getVirtualFS();
+function mountMobileExplorer(bodyEl, { onOpenFile, onOpenPdf, getSessionNotes }) {
+  let rootFS = getVirtualFS(getSessionNotes ? getSessionNotes() : []);
   let currentFolder = null;
   let filter = "all";
 
@@ -1072,7 +1129,13 @@ function mountMobileExplorer(bodyEl, { onOpenFile, onOpenPdf }) {
     render();
   }));
 
+  function refresh() {
+    rootFS = getVirtualFS(getSessionNotes ? getSessionNotes() : []);
+    render();
+  }
+
   render();
+  return { refresh };
 }
 
 /* ==========================================================================
@@ -1082,6 +1145,10 @@ function createDesktopOS(mountEl, options = {}) {
   const depth = options.depth || 0;
   const onShutdown = typeof options.onShutdown === "function" ? options.onShutdown : closeRetroOS;
   let osMode = options.initialMode || "dark";
+  const sessionId = `pc-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+  let sessionNotes = [];
+  let noteCounter = 1;
+  let explorerApi = null;
 
   const root = document.createElement("div");
   root.className = "dos-root";
@@ -1189,6 +1256,7 @@ function createDesktopOS(mountEl, options = {}) {
       setTimeout(() => {
         alive = false;
         clearInterval(clockIv);
+        sessionNotes = [];
         onShutdown();
       }, 420);
     }, 560);
@@ -1231,9 +1299,21 @@ function createDesktopOS(mountEl, options = {}) {
   ];
 
   const iconsHost = root.querySelector(".dos-icons");
-  iconsHost.innerHTML = APPS.map(a =>
-    `<button class="dos-icon" type="button" data-open="${a.id}"><span class="dos-glyph" style="background:${a.bg};">${a.glyph}</span><span>${a.label}</span></button>`
-  ).join("");
+  function renderDesktopIcons() {
+    const appHtml = APPS.map(a =>
+      `<button class="dos-icon" type="button" data-open="${a.id}"><span class="dos-glyph" style="background:${a.bg};">${a.glyph}</span><span>${a.label}</span></button>`
+    ).join("");
+    const noteHtml = sessionNotes.map(n =>
+      `<button class="dos-icon" type="button" data-open-note="${n.id}"><span class="dos-glyph" style="background:#3d5a47;">📝</span><span>${n.name}</span></button>`
+    ).join("");
+    iconsHost.innerHTML = appHtml + noteHtml;
+    iconsHost.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openWin(b.dataset.open)));
+    iconsHost.querySelectorAll("[data-open-note]").forEach(b => b.addEventListener("click", () => {
+      const note = sessionNotes.find(x => x.id === b.dataset.openNote);
+      if (note) openInNotepad(note);
+    }));
+  }
+  renderDesktopIcons();
 
   const winsHost = root.querySelector(".dos-windows");
   const tabsHost = root.querySelector(".dos-task-tabs");
@@ -1321,19 +1401,102 @@ function createDesktopOS(mountEl, options = {}) {
     return win;
   }
 
-  function openInNotepad(file) {
-    const win = openWin("notepad");
-    if (!win) return;
-    win.querySelector(".dos-title-text").textContent = `📝 Notepad - ${file.name}`;
-    win.querySelector(".notepad-area").value = file.content;
+  function mountNotepadBody(win, file = null) {
+    const body = win.querySelector(".dos-body");
+    const isReadOnly = Boolean(file && file.readOnly);
+    let currentNoteId = file && !file.readOnly ? file.id : null;
+    const titleEl = win.querySelector(".dos-title-text");
+    titleEl.textContent = file ? `📝 Notepad - ${file.name}` : "📝 Notepad - New Note";
+
+    if (isReadOnly) {
+      body.innerHTML = `
+        <div class="np-toolbar">
+          <span class="np-readonly-badge">READ-ONLY</span>
+          <button class="retro-btn" data-np="new" type="button">NEW NOTE</button>
+        </div>
+        <textarea class="notepad-area retro-inset" readonly></textarea>`;
+      body.querySelector(".notepad-area").value = file.content;
+      body.querySelector('[data-np="new"]').addEventListener("click", () => mountNotepadBody(win, null));
+    } else {
+      body.innerHTML = `
+        <div class="np-toolbar">
+          <div style="display:flex;gap:4px;">
+            <button class="retro-btn" data-np="save" type="button">SAVE</button>
+            <button class="retro-btn" data-np="clear" type="button">CLEAR</button>
+            <button class="retro-btn" data-np="new" type="button">NEW</button>
+          </div>
+          <button class="retro-btn" data-np="export" type="button" style="display:${currentNoteId ? "inline-flex" : "none"};">DOWNLOAD JSON</button>
+        </div>
+        <textarea class="notepad-area retro-inset" placeholder="Write a new note for this session..."></textarea>`;
+      const ta = body.querySelector(".notepad-area");
+      const exportBtn = body.querySelector('[data-np="export"]');
+      ta.value = file ? file.content : "";
+
+      body.querySelector('[data-np="save"]').addEventListener("click", () => {
+        const text = ta.value;
+        if (!text.trim()) { showToast("Note is empty"); return; }
+        const nowIso = new Date().toISOString();
+        let saved;
+        if (currentNoteId) {
+          saved = sessionNotes.find(n => n.id === currentNoteId);
+          if (saved) {
+            saved.content = text;
+            saved.size = formatBytes(text.length);
+            saved.metadata.updatedAt = nowIso;
+          }
+        }
+        if (!saved) {
+          const fname = `note-${noteCounter++}.txt`;
+          saved = {
+            id: `${sessionId}-${Date.now()}`,
+            name: fname,
+            type: "file",
+            category: "docs",
+            readOnly: false,
+            icon: "📝",
+            size: formatBytes(text.length),
+            content: text,
+            metadata: {
+              sessionId,
+              source: "Desktop OS",
+              createdAt: nowIso,
+              updatedAt: nowIso,
+              bytes: text.length
+            }
+          };
+          sessionNotes.push(saved);
+          currentNoteId = saved.id;
+        }
+        titleEl.textContent = `📝 Notepad - ${saved.name}`;
+        exportBtn.style.display = "inline-flex";
+        renderDesktopIcons();
+        if (explorerApi) explorerApi.refresh();
+        showToast(`Saved ${saved.name} to Desktop & Files`);
+      });
+
+      body.querySelector('[data-np="clear"]').addEventListener("click", () => { ta.value = ""; });
+      body.querySelector('[data-np="new"]').addEventListener("click", () => mountNotepadBody(win, null));
+      exportBtn.addEventListener("click", () => {
+        const note = sessionNotes.find(n => n.id === currentNoteId);
+        if (note) downloadNoteWithMeta(note);
+      });
+    }
   }
 
-  function openWin(id) {
+  function openInNotepad(file) {
+    const win = openWin("notepad", { fresh: false });
+    if (!win) return;
+    mountNotepadBody(win, file);
+  }
+
+  function openWin(id, opts = {}) {
     closeStartMenu();
     if (openWins.has(id)) {
       const existing = openWins.get(id);
       existing.classList.remove("hidden-win");
       focusWin(id);
+      if (id === "notepad" && opts.fresh !== false) mountNotepadBody(existing, null);
+      if (id === "explorer" && explorerApi) explorerApi.refresh();
       return existing;
     }
     const idx = openWins.size;
@@ -1364,7 +1527,8 @@ function createDesktopOS(mountEl, options = {}) {
 
     if (id === "explorer") {
       const w = makeWindow(id, "📁 File Explorer", 520, 350, ox, oy);
-      mountPCExplorer(w.querySelector(".dos-body"), {
+      explorerApi = mountPCExplorer(w.querySelector(".dos-body"), {
+        getSessionNotes: () => sessionNotes,
         onOpenFile: file => openInNotepad(file),
         onOpenPdf: () => openWin("pdf")
       });
@@ -1372,18 +1536,8 @@ function createDesktopOS(mountEl, options = {}) {
     }
 
     if (id === "notepad") {
-      const w = makeWindow(id, "📝 Notepad - untitled.txt", 430, 310, ox, oy);
-      const body = w.querySelector(".dos-body");
-      body.innerHTML = `
-        <div style="display:flex;gap:4px;"><button class="retro-btn" data-np="save" type="button">SAVE</button><button class="retro-btn" data-np="clear" type="button">CLEAR</button></div>
-        <textarea class="notepad-area retro-inset" placeholder="Open any file from Explorer or type notes here..."></textarea>`;
-      const ta = body.querySelector(".notepad-area");
-      ta.value = localStorage.getItem("skb_retro_note") || "";
-      body.querySelector('[data-np="save"]').addEventListener("click", () => {
-        localStorage.setItem("skb_retro_note", ta.value);
-        showToast("Saved note");
-      });
-      body.querySelector('[data-np="clear"]').addEventListener("click", () => { ta.value = ""; });
+      const w = makeWindow(id, "📝 Notepad - New Note", 430, 310, ox, oy);
+      mountNotepadBody(w, null);
       return w;
     }
 
@@ -1401,7 +1555,7 @@ function createDesktopOS(mountEl, options = {}) {
       let zoom = 1;
       body.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-          <span>./assets/cv.pdf</span>
+          <span>Curriculum Vitae</span>
           <div style="display:flex;gap:3px;">
             <button class="retro-btn" data-z="-0.1" type="button">-</button>
             <button class="retro-btn" data-z="0.1" type="button">+</button>
@@ -1413,7 +1567,7 @@ function createDesktopOS(mountEl, options = {}) {
           <div class="pdf-embed-wrap" style="width:100%;height:100%;transform-origin:top left;">
             <object data="${PROFILE.cv}#toolbar=1&navpanes=0&view=FitH" type="application/pdf" width="100%" height="100%" style="display:block;border:none;">
               <div style="padding:1rem;text-align:center;color:var(--os-ink);font-family:var(--font-vt);font-size:1.15rem;">
-                <p style="margin-bottom:0.6rem;">Preview requires ./assets/cv.pdf next to index.html.</p>
+                <p style="margin-bottom:0.6rem;">Preview requires the CV file to be present.</p>
                 <a class="retro-btn" href="${PROFILE.cv}" target="_blank" rel="noopener noreferrer">Open cv.pdf ↗</a>
               </div>
             </object>
@@ -1468,7 +1622,7 @@ function createDesktopOS(mountEl, options = {}) {
   startMenu.querySelector('[data-sact="theme"]').addEventListener("click", () => { toggleTheme(); closeStartMenu(); });
   startMenu.querySelector('[data-sact="shutdown"]').addEventListener("click", triggerShutdown);
 
-  return { openWin, destroy: () => { alive = false; clearInterval(clockIv); } };
+  return { openWin, destroy: () => { alive = false; clearInterval(clockIv); sessionNotes = []; } };
 }
 
 /* ==========================================================================
@@ -1479,6 +1633,10 @@ function createMobileOS(mountEl, options = {}) {
   const embedded = Boolean(options.embedded);
   const onPowerOff = typeof options.onPowerOff === "function" ? options.onPowerOff : closeRetroOS;
   let osMode = options.initialMode || "dark";
+  const sessionId = `mob-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+  let sessionNotes = [];
+  let noteCounter = 1;
+  let explorerApi = null;
 
   const shell = document.createElement("div");
   shell.className = "mos-shell";
@@ -1550,6 +1708,7 @@ function createMobileOS(mountEl, options = {}) {
     setTimeout(() => {
       alive = false;
       clearInterval(clockIv);
+      sessionNotes = [];
       onPowerOff();
     }, 680);
   }
@@ -1626,14 +1785,94 @@ function createMobileOS(mountEl, options = {}) {
     openApps.set(id, view);
     return view;
   }
-  function openInNotepad(file) {
-    const v = openApp("notepad");
-    if (!v) return;
-    v.querySelector(".mos-app-head span").textContent = `📝 ${file.name}`;
-    v.querySelector(".notepad-area").value = file.content;
+  function mountMobileNotepadBody(view, file = null) {
+    const body = view.querySelector(".mos-app-body");
+    const isReadOnly = Boolean(file && file.readOnly);
+    let currentNoteId = file && !file.readOnly ? file.id : null;
+    const headEl = view.querySelector(".mos-app-head span");
+    headEl.textContent = file ? `📝 ${file.name}` : "📝 New Note";
+
+    if (isReadOnly) {
+      body.innerHTML = `
+        <div class="np-toolbar">
+          <span class="np-readonly-badge">READ-ONLY</span>
+          <button class="retro-btn" data-mnp="new" type="button">NEW</button>
+        </div>
+        <textarea class="notepad-area retro-inset" readonly></textarea>`;
+      body.querySelector(".notepad-area").value = file.content;
+      body.querySelector('[data-mnp="new"]').addEventListener("click", () => mountMobileNotepadBody(view, null));
+    } else {
+      body.innerHTML = `
+        <div class="np-toolbar">
+          <div style="display:flex;gap:3px;">
+            <button class="retro-btn" data-mnp="save" type="button">SAVE</button>
+            <button class="retro-btn" data-mnp="clear" type="button">CLEAR</button>
+            <button class="retro-btn" data-mnp="new" type="button">NEW</button>
+          </div>
+          <button class="retro-btn" data-mnp="export" type="button" style="display:${currentNoteId ? "inline-flex" : "none"};">JSON</button>
+        </div>
+        <textarea class="notepad-area retro-inset" placeholder="Write a new note for this session..."></textarea>`;
+      const ta = body.querySelector(".notepad-area");
+      const exportBtn = body.querySelector('[data-mnp="export"]');
+      ta.value = file ? file.content : "";
+
+      body.querySelector('[data-mnp="save"]').addEventListener("click", () => {
+        const text = ta.value;
+        if (!text.trim()) { showToast("Note is empty"); return; }
+        const nowIso = new Date().toISOString();
+        let saved;
+        if (currentNoteId) {
+          saved = sessionNotes.find(n => n.id === currentNoteId);
+          if (saved) {
+            saved.content = text;
+            saved.size = formatBytes(text.length);
+            saved.metadata.updatedAt = nowIso;
+          }
+        }
+        if (!saved) {
+          const fname = `note-${noteCounter++}.txt`;
+          saved = {
+            id: `${sessionId}-${Date.now()}`,
+            name: fname,
+            type: "file",
+            category: "docs",
+            readOnly: false,
+            icon: "📝",
+            size: formatBytes(text.length),
+            content: text,
+            metadata: {
+              sessionId,
+              source: "Mobile OS",
+              createdAt: nowIso,
+              updatedAt: nowIso,
+              bytes: text.length
+            }
+          };
+          sessionNotes.push(saved);
+          currentNoteId = saved.id;
+        }
+        headEl.textContent = `📝 ${saved.name}`;
+        exportBtn.style.display = "inline-flex";
+        if (explorerApi) explorerApi.refresh();
+        showToast(`Saved ${saved.name} to Files`);
+      });
+
+      body.querySelector('[data-mnp="clear"]').addEventListener("click", () => { ta.value = ""; });
+      body.querySelector('[data-mnp="new"]').addEventListener("click", () => mountMobileNotepadBody(view, null));
+      exportBtn.addEventListener("click", () => {
+        const note = sessionNotes.find(n => n.id === currentNoteId);
+        if (note) downloadNoteWithMeta(note);
+      });
+    }
   }
 
-  function openApp(id) {
+  function openInNotepad(file) {
+    const v = openApp("notepad", { fresh: false });
+    if (!v) return;
+    mountMobileNotepadBody(v, file);
+  }
+
+  function openApp(id, opts = {}) {
     if (id === "theme") { toggleTheme(); return; }
     if (id === "poweroff") { triggerPowerOff(); return; }
 
@@ -1642,6 +1881,8 @@ function createMobileOS(mountEl, options = {}) {
       const existing = openApps.get(id);
       existing.classList.add("open");
       if (stack[stack.length - 1] !== id) stack.push(id);
+      if (id === "notepad" && opts.fresh !== false) mountMobileNotepadBody(existing, null);
+      if (id === "files" && explorerApi) explorerApi.refresh();
       syncWatermark();
       return existing;
     }
@@ -1652,7 +1893,7 @@ function createMobileOS(mountEl, options = {}) {
     if (id === "assistant") {
       body.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;gap:3px;">
-          ${["whoami","exp","projects","skills","certs","contact","theme"].map(c => `<button class="retro-btn" data-ac="${c}" type="button">${c}</button>`).join("")}
+          ${["whoami","exp","projects","skills","certs","contact","theme","clear"].map(c => `<button class="retro-btn" data-ac="${c}" type="button">${c}</button>`).join("")}
         </div>
         <div class="retro-term retro-inset"></div>
         <form class="term-row retro-inset" autocomplete="off"><span>&gt;</span><input class="term-input" type="text" placeholder="Ask Saurav..." /><button class="retro-btn" type="submit">GO</button></form>`;
@@ -1666,21 +1907,13 @@ function createMobileOS(mountEl, options = {}) {
       });
       streamAgentReply(log, "whoami", { toggleTheme });
     } else if (id === "files") {
-      mountMobileExplorer(body, {
+      explorerApi = mountMobileExplorer(body, {
+        getSessionNotes: () => sessionNotes,
         onOpenFile: file => openInNotepad(file),
         onOpenPdf: () => openApp("pdf")
       });
     } else if (id === "notepad") {
-      body.innerHTML = `
-        <div style="display:flex;gap:4px;"><button class="retro-btn" data-mnp="save" type="button">SAVE</button><button class="retro-btn" data-mnp="clear" type="button">CLEAR</button></div>
-        <textarea class="notepad-area retro-inset" placeholder="Notes or opened file..."></textarea>`;
-      const ta = body.querySelector(".notepad-area");
-      ta.value = localStorage.getItem("skb_retro_note") || "";
-      body.querySelector('[data-mnp="save"]').addEventListener("click", () => {
-        localStorage.setItem("skb_retro_note", ta.value);
-        showToast("Saved note");
-      });
-      body.querySelector('[data-mnp="clear"]').addEventListener("click", () => { ta.value = ""; });
+      mountMobileNotepadBody(v, null);
     } else if (id === "calculator") {
       body.innerHTML = `<div class="calc-display retro-inset">0</div><div class="calc-grid"></div>`;
       wireCalculator(body.querySelector(".calc-display"), body.querySelector(".calc-grid"));
@@ -1688,7 +1921,7 @@ function createMobileOS(mountEl, options = {}) {
       let zoom = 1;
       body.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-          <span>./assets/cv.pdf</span>
+          <span>Curriculum Vitae</span>
           <div style="display:flex;gap:3px;">
             <button class="retro-btn" data-mz="-0.1" type="button">-</button>
             <button class="retro-btn" data-mz="0.1" type="button">+</button>
@@ -1700,7 +1933,7 @@ function createMobileOS(mountEl, options = {}) {
           <div class="pdf-embed-wrap" style="width:100%;height:100%;">
             <object data="${PROFILE.cv}#toolbar=1&navpanes=0&view=FitH" type="application/pdf" width="100%" height="100%" style="display:block;border:none;">
               <div style="padding:0.9rem;text-align:center;color:var(--os-ink);font-family:var(--font-vt);font-size:1.1rem;">
-                <p style="margin-bottom:0.6rem;">Place cv.pdf inside ./assets/ to render it here.</p>
+                <p style="margin-bottom:0.6rem;">CV preview is unavailable in this browser.</p>
                 <a class="retro-btn" href="${PROFILE.cv}" target="_blank" rel="noopener noreferrer">Open cv.pdf ↗</a>
               </div>
             </object>
@@ -1724,7 +1957,7 @@ function createMobileOS(mountEl, options = {}) {
         <div style="display:flex;flex-direction:column;gap:0.45rem;justify-content:center;align-items:center;text-align:center;flex:1;">
           <div style="font-size:1.25rem;font-weight:700;">${PROFILE.email}</div>
           <button class="retro-btn" style="width:100%;" type="button" onclick="copyEmail()">Copy Email</button>
-          <a class="retro-btn" style="width:100%;" href="mailto:${PROFILE.email}">Send Mail</a>
+          <button class="retro-btn" style="width:100%;" type="button" onclick="openMailModal()">Send Mail</button>
           <a class="retro-btn" style="width:100%;" href="${PROFILE.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a class="retro-btn" style="width:100%;" href="${PROFILE.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
         </div>`;
@@ -1819,7 +2052,7 @@ function createMobileOS(mountEl, options = {}) {
     else hideAll();
   });
 
-  return { openApp, destroy: () => { alive = false; clearInterval(clockIv); } };
+  return { openApp, destroy: () => { alive = false; clearInterval(clockIv); sessionNotes = []; } };
 }
 
 /* ==========================================================================
@@ -1900,6 +2133,7 @@ document.addEventListener("keydown", e => {
   } else if (e.key === "Escape") {
     cmdBackdrop.classList.remove("open");
     closeCVModal();
+    closeMailModal();
     closeRetroOS();
   }
 });

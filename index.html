@@ -130,7 +130,7 @@
       </p>
       <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.65rem;">
         <button class="btn-primary" type="button" onclick="copyEmail()">saurav.bakuli777@gmail.com</button>
-        <a class="btn-secondary" href="mailto:saurav.bakuli777@gmail.com">Send Email</a>
+        <button class="btn-secondary" type="button" onclick="openMailModal()">Send Email</button>
         <a class="btn-secondary" href="https://www.linkedin.com/in/sauravbakuli/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
         <a class="btn-secondary" href="https://github.com/saurav6422" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <button class="btn-secondary" type="button" onclick="openCVModal()">Download CV</button>
@@ -156,7 +156,7 @@
     <div class="modal-box" style="width:min(95vw, 820px);padding:1.25rem;display:flex;flex-direction:column;gap:0.85rem;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
         <div>
-          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--sage);text-transform:uppercase;">Curriculum Vitae • ./assets/cv.pdf</div>
+          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--sage);text-transform:uppercase;">Curriculum Vitae</div>
           <h2 style="font-family:var(--font-display);font-size:1.35rem;">Saurav Kumar Bakuli</h2>
         </div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
@@ -169,11 +169,32 @@
         <object data="./assets/cv.pdf#toolbar=1&navpanes=0&view=FitH" type="application/pdf" width="100%" height="100%" style="display:block;border:none;">
           <iframe src="./assets/cv.pdf#toolbar=1&navpanes=0&view=FitH" width="100%" height="100%" style="border:none;" title="Saurav Kumar Bakuli CV">
             <div style="padding:1.5rem;text-align:center;color:var(--ink-muted);font-size:0.9rem;">
-              <p style="margin-bottom:0.8rem;">Could not preview <code>./assets/cv.pdf</code> in this browser or sandbox.</p>
-              <a class="btn-primary" href="./assets/cv.pdf" target="_blank" rel="noopener noreferrer">Open ./assets/cv.pdf ↗</a>
+              <p style="margin-bottom:0.8rem;">Could not preview the CV in this browser or sandbox.</p>
+              <a class="btn-primary" href="./assets/cv.pdf" target="_blank" rel="noopener noreferrer">Open CV ↗</a>
             </div>
           </iframe>
         </object>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Email Provider Picker Modal (works with any email provider) -->
+  <div class="backdrop" id="mailBackdrop" role="dialog" aria-modal="true" aria-label="Choose Email Provider">
+    <div class="modal-box" style="width:min(92vw, 440px);padding:1.35rem;display:flex;flex-direction:column;gap:0.9rem;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--sage);text-transform:uppercase;">Send Email</div>
+          <h2 style="font-family:var(--font-display);font-size:1.2rem;">saurav.bakuli777@gmail.com</h2>
+        </div>
+        <button class="pill-btn" type="button" onclick="closeMailModal()">Close</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;">
+        <a class="btn-secondary mail-opt" href="https://mail.google.com/mail/?view=cm&fs=1&to=saurav.bakuli777@gmail.com" target="_blank" rel="noopener noreferrer" onclick="closeMailModal()">Open in Gmail ↗</a>
+        <a class="btn-secondary mail-opt" href="https://outlook.live.com/mail/0/deeplink/compose?to=saurav.bakuli777@gmail.com" target="_blank" rel="noopener noreferrer" onclick="closeMailModal()">Open in Outlook ↗</a>
+        <a class="btn-secondary mail-opt" href="https://compose.mail.yahoo.com/?to=saurav.bakuli777@gmail.com" target="_blank" rel="noopener noreferrer" onclick="closeMailModal()">Open in Yahoo Mail ↗</a>
+        <a class="btn-secondary mail-opt" href="mailto:saurav.bakuli777@gmail.com" onclick="closeMailModal()">Default Mail App ↗</a>
+        <button class="btn-primary" type="button" onclick="copyEmail();closeMailModal()">Copy Email Address</button>
       </div>
     </div>
   </div>
